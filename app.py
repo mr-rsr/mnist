@@ -8,6 +8,11 @@ import base64
 import tensorflow as tf
 from tensorflow.keras.models import load_model
 import os
+import logging
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 app = Flask(__name__)
 CORS(app)
@@ -21,11 +26,15 @@ def load_trained_model():
     model_path = "models/mnist_cnn_model.h5"
     
     if os.path.exists(model_path):
-        model = load_model(model_path)
-        print(f"Model loaded from {model_path}")
-        return True
+        try:
+            model = load_model(model_path)
+            logger.info(f"Model successfully loaded from {model_path}")
+            return True
+        except Exception as e:
+            logger.error(f"Failed to load model: {str(e)}")
+            return False
     else:
-        print(f"Model not found at {model_path}")
+        logger.error(f"Model not found at {model_path}")
         return False
 
 def preprocess_image(image_data):
