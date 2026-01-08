@@ -80,12 +80,14 @@ def main():
     st.markdown("Draw a digit (0-9) in the canvas below and get predictions!")
     
     # Check API status
-    if not check_api_status():
-        st.error("Flask API is not running. Please start the Flask server first.")
-        st.code("python app.py")
+    api_status = check_api_status()
+    if not api_status:
+        st.error("⚠️ Flask API is not running. Please start the Flask server first.")
+        st.code("python app.py", language="bash")
+        st.info("💡 Alternatively, you can use the standalone version: `streamlit run mnist-standalone/streamlit_deploy.py`")
         return
     
-    st.success("Connected to Flask API")
+    st.success("✅ Connected to Flask API")
     
     # Initialize session state
     if 'canvas_key' not in st.session_state:
@@ -97,7 +99,8 @@ def main():
         st.subheader("Draw a Digit")
         
         # Canvas controls
-        stroke_width = st.slider("Brush Size", 10, 30, 20)
+        st.markdown("**Canvas Settings**")
+        stroke_width = st.slider("Brush Size", 10, 30, 20, help="Adjust brush thickness for drawing")
         
         # Drawing canvas with simpler configuration
         canvas_result = st_canvas(
