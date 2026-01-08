@@ -4,6 +4,7 @@ from PIL import Image
 import tensorflow as tf
 from streamlit_drawable_canvas import st_canvas
 import matplotlib.pyplot as plt
+import os
 
 # Page config
 st.set_page_config(
@@ -14,12 +15,19 @@ st.set_page_config(
 
 @st.cache_resource
 def load_model():
-    """Load the trained MNIST model"""
+    """Load the trained MNIST model with caching for better performance"""
     try:
-        model = tf.keras.models.load_model('models/mnist_cnn_model.h5')
+        # Use relative path that works from project root
+        model_path = '../models/mnist_cnn_model.h5'
+        if not os.path.exists(model_path):
+            model_path = 'models/mnist_cnn_model.h5'  # Fallback path
+        
+        model = tf.keras.models.load_model(model_path)
+        st.success(f"✅ Model loaded successfully from {model_path}")
         return model
     except Exception as e:
-        st.error(f"Error loading model: {str(e)}")
+        st.error(f"❌ Error loading model: {str(e)}")
+        st.info("💡 Make sure the model file exists at 'models/mnist_cnn_model.h5'")
         return None
 
 def process_canvas_image(canvas_result):
